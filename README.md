@@ -59,3 +59,11 @@ npm start
 ```
 
 The production server serves the built frontend from `dist/` and handles `/api/health` and `/api/apology` on `http://127.0.0.1:3001`.
+
+## Deploying on Vercel
+
+This repo includes Vercel serverless API routes (`api/apology.js` and `api/health.js`) plus `vercel.json`, so letter generation works automatically when deployed to Vercel:
+
+1. Import this GitHub repository into Vercel (Vite framework is preconfigured).
+2. *(Optional)* In **Project Settings → Environment Variables**, add `OPENAI_API_KEY` (and optionally `OPENAI_MODEL`, default `gpt-4o-mini`) to enable live OpenAI apology generation. Without a key, the built-in heartfelt apology engine is used automatically.
+3. Deploy — pushing to `main` automatically redeploys your site.

@@ -207,11 +207,18 @@ export default function App() {
           }),
         });
 
+        const contentType = res.headers.get('content-type') || '';
         if (!res.ok) {
-          throw new Error('Could not reach the apology messenger.');
+          throw new Error('Could not reach the apology messenger. Please try again.');
+        }
+        if (!contentType.includes('application/json')) {
+          throw new Error('The apology service returned an unexpected response.');
         }
 
         const data = await res.json();
+        if (!data || typeof data.apology !== 'string' || !data.apology.trim()) {
+          throw new Error('The apology letter came back empty. Please try again.');
+        }
         const elapsed = Date.now() - startedAt;
         // Keep a cozy minimum pause so the writing animation feels magical
         const minWait = isAnother ? 450 : 1750;

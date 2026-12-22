@@ -232,6 +232,37 @@ function sendJson(res, statusCode, data) {
 }
 
 function readJsonBody(req, maxBytes = 16 * 1024) {
+  // Vercel Node.js serverless functions may pre-parse req.body before calling the handler
+  if (req.body !== undefined && req.body !== null) {
+    if (typeof req.body === 'string') {
+      const trimmed = req.body.trim();
+      if (Buffer.byteLength(trimmed, 'utf8') > maxBytes) {
+        return Promise.reject(new Error('PAYLOAD_TOO_LARGE'));
+      }
+      if (!trimmed) return Promise.resolve({});
+      try {
+        return Promise.resolve(JSON.parse(trimmed));
+      } catch {
+        return Promise.reject(new Error('INVALID_JSON'));
+      }
+    }
+    if (Buffer.isBuffer(req.body)) {
+      if (req.body.length > maxBytes) {
+        return Promise.reject(new Error('PAYLOAD_TOO_LARGE'));
+      }
+      const text = req.body.toString('utf8').trim();
+      if (!text) return Promise.resolve({});
+      try {
+        return Promise.resolve(JSON.parse(text));
+      } catch {
+        return Promise.reject(new Error('INVALID_JSON'));
+      }
+    }
+    if (typeof req.body === 'object') {
+      return Promise.resolve(req.body);
+    }
+  }
+
   return new Promise((resolve, reject) => {
     let raw = '';
     let size = 0;
